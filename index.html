@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef1f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1520" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>HTML Hub</title>
+<style>
+:root{--bg:#eef1f5;--panel:#fff;--ink:#141c27;--mute:#6a7686;--line:#d6dce5;--acc:#2447d6;--accink:#fff;--ok:#1f8a54;--bad:#c0392b;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1520;--panel:#162130;--ink:#e8edf5;--mute:#8d9aad;--line:#26344a;--acc:#7fa4ff;--accink:#0b1220;--ok:#5fd18f;--bad:#ff8f84}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--sans);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+#home{height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 6px}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand b{font:800 27px/1 var(--sans);letter-spacing:-.035em}
+.brand span{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font:600 12.5px var(--sans);padding:7px 12px;border:1px solid var(--line);border-radius:99px;background:var(--panel);display:flex;gap:7px;align-items:center;flex:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.chip[data-s=ok] .dot{background:var(--ok)}.chip[data-s=pending] .dot{background:#e0a020}.chip[data-s=err] .dot{background:var(--bad)}.chip[data-s=sync] .dot{background:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.chip[data-s=sync] .dot{animation:p 1s infinite}@keyframes p{50%{opacity:.25}}}
+.tools{padding:8px 18px 6px;display:grid;gap:12px}
+#q{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#filters{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none}
+#filters button{padding:6px 0;font-size:14px;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap}
+#filters button.on{color:var(--ink);font-weight:650;border-color:var(--acc)}
+#grid{flex:1;overflow:auto;padding:14px 12px 120px;display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:20px 6px;align-content:start}
+.app{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding:4px 2px;border-radius:16px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.ic{position:relative;width:64px;height:64px;border-radius:20px;background:var(--c);color:#fff;display:grid;place-items:center;font:800 24px/1 var(--sans);letter-spacing:-.02em;box-shadow:inset 0 -3px 0 #0003;transition:transform .12s}
+.app:active .ic{transform:scale(.92)}
+.ic i{position:absolute;right:5px;bottom:5px;font:700 9px/1 var(--sans);font-style:normal;background:#0006;padding:2px 4px;border-radius:5px}
+.ic b{position:absolute;top:3px;right:6px;color:#ffd24d;font-size:13px;line-height:1}
+.lb{font-size:12.5px;line-height:1.25;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+#empty{margin:auto;text-align:center;color:var(--mute);padding:40px 34px;line-height:1.55;max-width:360px}
+#empty b{color:var(--ink);display:block;font:750 19px var(--sans);margin-bottom:8px}
+#fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:20px;background:var(--acc);color:var(--accink);font-size:30px;font-weight:300;box-shadow:0 6px 18px #0004;z-index:5}
+
+.ov{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:10;padding-top:env(safe-area-inset-top)}
+.vbar{display:flex;align-items:center;gap:2px;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--panel)}
+.vbar button{padding:9px 11px;border-radius:10px;font-weight:600;font-size:14px;white-space:nowrap}
+.vbar button:active{background:var(--line)}
+.vbar .pri{background:var(--acc);color:var(--accink)}
+.vt{flex:1;min-width:0;font-weight:650;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
+iframe{flex:1;border:0;width:100%;background:#fff}
+#ta{flex:1;width:100%;border:0;outline:0;resize:none;padding:14px;background:var(--bg);font:13px/1.55 var(--mono);tab-size:4;white-space:pre;overflow:auto}
+#outwrap{height:38%;border-top:2px solid var(--acc);display:flex;flex-direction:column;background:var(--panel)}
+.outbar{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 14px;font-size:12.5px;font-weight:600;color:var(--mute)}
+.outbar button{padding:6px 10px;font-size:18px}
+#out{margin:0;padding:0 14px 12px;overflow:auto;flex:1;font:12.5px/1.5 var(--mono);white-space:pre-wrap}
+#out .err{color:var(--bad)}
+
+#sheet{position:fixed;inset:0;z-index:30;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+#shb{width:100%;max-width:560px;max-height:88%;overflow:auto;background:var(--panel);border-radius:20px 20px 0 0;border:1px solid var(--line);padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.sh-title{font:650 15px var(--sans);margin:0 0 10px;overflow-wrap:anywhere}
+.act{display:block;width:100%;text-align:left;padding:14px 4px;border-bottom:1px solid var(--line)}
+.act:last-child{border-bottom:0}.act.bad{color:var(--bad)}
+#shb input[type=text],#shb select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin:5px 0 12px}
+#shb label{font-size:12.5px;font-weight:600;color:var(--mute)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{padding:11px 16px;border-radius:12px;border:1px solid var(--line);font-weight:600}
+.btn.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.btn.bad{color:var(--bad)}
+.m{color:var(--mute);font-size:13px;margin:6px 0 10px}
+.m code{font:12px var(--mono);word-break:break-all}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.kv code{font:12px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv span{color:var(--mute);flex:none}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:86%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div id="home">
+  <header>
+    <div class="brand"><b>Hub</b><span id="count"></span></div>
+    <button class="chip" id="chip" data-s="off"><i class="dot"></i><span id="chipt">Local only</span></button>
+  </header>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search files" autocomplete="off">
+    <div id="filters"></div>
+  </div>
+  <main id="grid"></main>
+  <div id="empty" hidden></div>
+  <button id="fab" aria-label="Add files">+</button>
+</div>
+
+<div id="viewer" class="ov" hidden>
+  <div class="vbar">
+    <button id="vback" aria-label="Back">&larr;</button>
+    <div class="vt" id="vt"></div>
+    <button id="vreload">Reload</button>
+    <button id="vsrc">Edit</button>
+    <button id="vdata">Data</button>
+    <button id="vdl" hidden>Download</button>
+  </div>
+  <iframe id="frame" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-downloads"></iframe>
+  <iframe id="pframe" hidden></iframe>
+</div>
+
+<div id="editor" class="ov" hidden>
+  <div class="vbar">
+    <button id="eback" aria-label="Back">&larr;</button>
+    <div class="vt" id="etitle"></div>
+    <button id="erun">Run</button>
+    <button id="esave" class="pri">Save</button>
+  </div>
+  <textarea id="ta" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off"></textarea>
+  <div id="outwrap" hidden>
+    <div class="outbar"><span>Output</span><button id="outclose" aria-label="Close output">&times;</button></div>
+    <pre id="out"></pre>
+  </div>
+</div>
+
+<div id="sheet" hidden><div id="shb"></div></div>
+<div id="toast"></div>
+<input type="file" id="pick" hidden>
+
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
+const extOf=n=>{const i=n.lastIndexOf('.');return i<0?'':n.slice(i+1).toLowerCase()};
+const baseOf=n=>{const i=n.lastIndexOf('.');return i<1?n:n.slice(0,i)};
+const SCRIPTS=new Set('py js mjs ts sh bat java kt c cpp cs go rs php rb lua sql'.split(' '));
+const TEXT=new Set(['html','htm','css','json','md','txt','csv','tsv','xml','yml','yaml','ini','cfg','toml','log',...SCRIPTS]);
+const IMG=new Set('png jpg jpeg gif webp svg bmp ico'.split(' '));
+const MIME={html:'text/html',htm:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',json:'application/json',md:'text/markdown',txt:'text/plain',csv:'text/csv',py:'text/x-python',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',pdf:'application/pdf'};
+const mimeOf=e=>MIME[e]||(TEXT.has(e)?'text/plain':'application/octet-stream');
+const isApp=e=>e==='html'||e==='htm';
+const groupOf=e=>isApp(e)?'apps':SCRIPTS.has(e)?'scripts':'docs';
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h%360};
+const tileCol=f=>isApp(f.ext)?`hsl(${hue(f.name)} 55% 44%)`:`hsl(${hue(f.name)} 16% 42%)`;
+const initials=n=>{const w=baseOf(n).replace(/[_\-.]+/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2').trim().split(/\s+/);return((w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2))||'?').toUpperCase()};
+const b64=b=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.readAsDataURL(b)});
+const unb64=(s,t)=>{const a=atob(s),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);return new Blob([u],{type:t})};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function pick(o,cb){const i=$('#pick');i.value='';i.multiple=!!o.multi;i.webkitdirectory=!!o.dir;i.accept=o.accept||'';i.onchange=()=>{if(i.files.length)cb([...i.files])};i.click()}
+
+/* ---------- local database (IndexedDB) ---------- */
+const DB=(()=>{let db;
+  const open=()=>db?Promise.resolve(db):new Promise((res,rej)=>{const r=indexedDB.open('htmlhub',1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('files',{keyPath:'name'});r.result.createObjectStore('data',{keyPath:'name'})};
+    r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>rej(r.error)});
+  const tx=(s,m,fn)=>open().then(d=>new Promise((res,rej)=>{const t=d.transaction(s,m);const rq=fn(t.objectStore(s));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
+  return{all:s=>tx(s,'readonly',st=>st.getAll()),put:(s,v)=>tx(s,'readwrite',st=>st.put(v)),del:(s,k)=>tx(s,'readwrite',st=>st.delete(k))};
+})();
+
+const files=new Map(),dataStore=new Map();
+let filter='all',cur=null,ed=null,urls=[];
+const fileBlob=f=>f.text!==undefined?new Blob([f.text],{type:mimeOf(f.ext)}):(f.blob.type?f.blob:new Blob([f.blob],{type:mimeOf(f.ext)}));
+const dataOf=n=>{const r=dataStore.get(n);return r&&!r.deleted?r.data:{}};
+
+/* ---------- view stack (Android back button closes overlays) ---------- */
+const stack=[];let sent=false;
+function pushView(close){stack.push(close);if(!sent){history.pushState({hub:1},'');sent=true}}
+function popView(){const c=stack[stack.length-1];if(!c)return true;if(c()===false)return false;stack.pop();return true}
+addEventListener('popstate',()=>{sent=false;if(stack.length){const ok=popView();if(!ok||stack.length){history.pushState({hub:1},'');sent=true}}});
+
+/* ---------- home grid ---------- */
+function renderFilters(){$('#filters').innerHTML=[['all','All'],['fav','Starred'],['apps','Apps'],['scripts','Scripts'],['docs','Docs']].map(([k,l])=>`<button data-k="${k}" class="${k===filter?'on':''}">${l}</button>`).join('')}
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  const all=[...files.values()].filter(f=>!f.deleted);
+  $('#count').textContent=all.length?all.length+' files · hold an icon for options':'';
+  const list=all.filter(f=>(filter==='all'||(filter==='fav'?f.fav:groupOf(f.ext)===filter))&&(!q||f.name.toLowerCase().includes(q)))
+    .sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||a.name.localeCompare(b.name,undefined,{numeric:true}));
+  $('#grid').hidden=!list.length;$('#empty').hidden=!!list.length;
+  if(!list.length)$('#empty').innerHTML=all.length?'<b>No match</b>Try another search or filter.':'<b>Nothing here yet</b>Tap + to import your .html, .py and other files. They open inside the hub and keep their data.';
+  $('#grid').innerHTML=list.map(f=>`<button class="app" data-n="${esc(f.name)}"><span class="ic" style="--c:${tileCol(f)}">${esc(initials(f.name))}<i>${esc(f.ext||'file')}</i>${f.fav?'<b>★</b>':''}</span><span class="lb">${esc(baseOf(f.name))}</span></button>`).join('');
+}
+$('#q').oninput=render;
+$('#filters').onclick=e=>{const k=e.target.dataset.k;if(k){filter=k;renderFilters();render()}};
+
+let lpT=0,lpFired=0,lx=0,ly=0;const grid=$('#grid');
+grid.addEventListener('pointerdown',e=>{const a=e.target.closest('.app');if(!a)return;lx=e.clientX;ly=e.clientY;clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=Date.now();menu(files.get(a.dataset.n))},480)});
+grid.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-lx)>10||Math.abs(e.clientY-ly)>10)clearTimeout(lpT)});
+['pointerup','pointercancel','pointerleave'].forEach(t=>grid.addEventListener(t,()=>clearTimeout(lpT)));
+grid.addEventListener('contextmenu',e=>{const a=e.target.closest('.app');if(!a)return;e.preventDefault();if(Date.now()-lpFired>900){lpFired=Date.now();menu(files.get(a.dataset.n))}});
+grid.addEventListener('click',e=>{const a=e.target.closest('.app');if(!a||Date.now()-lpFired<900)return;openFile(files.get(a.dataset.n))});
+
+/* ---------- sheets ---------- */
+function sheet(title,html,mount){const b=$('#shb');b.innerHTML=`<h3 class="sh-title">${esc(title)}</h3>`+html;$('#sheet').hidden=false;pushView(()=>{$('#sheet').hidden=true});mount&&mount(b)}
+$('#sheet').onclick=e=>{if(e.target.id==='sheet'&&Date.now()-lpFired>900)popView()};
+
+function menu(f){
+  if(!f)return;
+  const items=[['open','Open'],f.text!==undefined&&['edit','Edit source'],isApp(f.ext)&&['data','Saved data'],['fav',f.fav?'Remove star':'Star'],['ren','Rename'],['dl','Download'],['del','Delete','bad']].filter(Boolean);
+  sheet(f.name,items.map(i=>`<button class="act ${i[2]||''}" data-a="${i[0]}">${i[1]}</button>`).join(''),b=>{
+    b.onclick=ev=>{const a=ev.target.dataset.a;if(!a)return;popView();
+      if(a==='open')openFile(f);else if(a==='edit')edit(f);else if(a==='data')dataSheet(f);
+      else if(a==='fav'){f.fav=!f.fav;DB.put('files',f);render()}
+      else if(a==='ren')renameSheet(f);else if(a==='dl')dl(fileBlob(f),f.name);else if(a==='del')delFile(f)}});
+}
+function openFile(f){
+  if(!f)return;const e=f.ext;
+  if(isApp(e))return launch(f);
+  if(f.text!==undefined)return edit(f);
+  if(IMG.has(e)||e==='pdf')return preview(f);
+  dl(fileBlob(f),f.name);toast('No viewer for .'+e+' — downloaded instead');
+}
+
+/* ---------- storage shim injected into every launched page ---------- */
+function shimFn(ID,SNAP){
+  var post=function(m){try{parent.postMessage({hub:1,id:ID,t:m.t,k:m.k,v:m.v},'*')}catch(e){}};
+  var mk=function(persist){
+    var data=persist?Object.assign({},SNAP):{};
+    var has=function(k){return Object.prototype.hasOwnProperty.call(data,k)};
+    var api={
+      getItem:function(k){k=String(k);return has(k)?data[k]:null},
+      setItem:function(k,v){k=String(k);v=String(v);data[k]=v;if(persist)post({t:'set',k:k,v:v})},
+      removeItem:function(k){k=String(k);if(has(k)){delete data[k];if(persist)post({t:'del',k:k})}},
+      clear:function(){data={};if(persist)post({t:'clear'})},
+      key:function(i){var ks=Object.keys(data);return i<ks.length?ks[i]:null}
+    };
+    Object.defineProperty(api,'length',{get:function(){return Object.keys(data).length},configurable:true,enumerable:false});
+    return new Proxy(api,{
+      get:function(t,p){if(typeof p==='symbol'||p in t)return t[p];return has(p)?data[p]:undefined},
+      set:function(t,p,v){if(typeof p!=='symbol')t.setItem(p,v);return true},
+      deleteProperty:function(t,p){t.removeItem(p);return true},
+      has:function(t,p){return p in t||has(p)},
+      ownKeys:function(){return Object.keys(data)},
+      getOwnPropertyDescriptor:function(t,p){return has(p)?{value:data[p],enumerable:true,configurable:true,writable:true}:undefined}
+    });
+  };
+  try{Object.defineProperty(window,'localStorage',{value:mk(true),configurable:true})}catch(e){}
+  try{Object.defineProperty(window,'sessionStorage',{value:mk(false),configurable:true})}catch(e){}
+  try{var P=IDBFactory.prototype,o=P.open,d=P.deleteDatabase;
+    P.open=function(n,v){n=ID+'::'+n;return v===undefined?o.call(this,n):o.call(this,n,v)};
+    P.deleteDatabase=function(n){return d.call(this,ID+'::'+n)}}catch(e){}
+  window.HUB={app:ID,version:1};
+}
+
+function buildDoc(f){
+  const safe=s=>{try{return decodeURIComponent(s)}catch(e){return s}};
+  const look=s=>files.get(safe(s.split(/[?#]/)[0].split('/').pop()));
+  const ext=s=>/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(s);
+  let h=f.text||'';
+  // inline sibling .css / .js / images that were imported into the hub
+  h=h.replace(/<link\b[^>]*>/gi,m=>{if(!/rel=["']?stylesheet/i.test(m))return m;const x=/href=["']([^"']+)["']/i.exec(m);if(!x||ext(x[1]))return m;const r=look(x[1]);return r&&r.text!==undefined?'<style>'+r.text+'</style>':m});
+  h=h.replace(/<script\b([^>]*)\bsrc=["']([^"']+)["']([^>]*)>\s*<\/script>/gi,(m,a,s,b)=>{if(ext(s))return m;const r=look(s);return r&&r.text!==undefined?'<script'+a+b+'>'+r.text.replace(/<\/script/gi,'<\\/script')+'<\/script>':m});
+  h=h.replace(/(<(?:img|audio|video|source)\b[^>]*?\bsrc=)["']([^"']+)["']/gi,(m,p,s)=>{if(ext(s))return m;const r=look(s);if(!r||!r.blob)return m;const u=URL.createObjectURL(r.blob);urls.push(u);return p+'"'+u+'"'});
+  const j=v=>JSON.stringify(v).replace(/</g,'\\u003c');
+  const tag='<script>('+shimFn+')('+j(f.name)+','+j(dataOf(f.name))+')<\/script>';
+  let m=/<head\b[^>]*>/i.exec(h)||/<html\b[^>]*>/i.exec(h)||/<!doctype[^>]*>/i.exec(h);
+  return m?h.slice(0,m.index+m[0].length)+tag+h.slice(m.index+m[0].length):tag+h;
+}
+
+/* ---------- viewer ---------- */
+function launch(f,keep){
+  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+  const doc=buildDoc(f);cur={f,kind:'app'};
+  $('#vt').textContent=f.name;
+  ['vreload','vsrc','vdata'].forEach(i=>$('#'+i).hidden=false);$('#vdl').hidden=true;
+  $('#pframe').hidden=true;$('#frame').hidden=false;$('#frame').srcdoc=doc;
+  if(!keep){$('#viewer').hidden=false;pushView(closeViewer)}
+}
+function closeViewer(){
+  $('#viewer').hidden=true;$('#frame').srcdoc='';$('#pframe').src='about:blank';
+  flushAll();urls.forEach(u=>URL.revokeObjectURL(u));urls=[];cur=null;render();
+}
+function preview(f){
+  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+  const u=URL.createObjectURL(fileBlob(f));urls.push(u);cur={f,kind:'prev'};
+  $('#vt').textContent=f.name;['vreload','vsrc','vdata'].forEach(i=>$('#'+i).hidden=true);$('#vdl').hidden=false;
+  $('#frame').hidden=true;$('#pframe').hidden=false;$('#pframe').src=u;
+  $('#viewer').hidden=false;pushView(closeViewer);
+}
+$('#vback').onclick=()=>popView();
+$('#vreload').onclick=()=>{if(cur&&cur.kind==='app')launch(cur.f,true)};
+$('#vsrc').onclick=()=>{if(cur)edit(cur.f)};
+$('#vdata').onclick=()=>{if(cur)dataSheet(cur.f)};
+$('#vdl').onclick=()=>{if(cur)dl(fileBlob(cur.f),cur.f.name)};
+const reloadIfOpen=f=>{if(cur&&cur.kind==='app'&&cur.f===f)launch(f,true)};
+
+/* ---------- page data (written by the shim via postMessage) ---------- */
+const timers={};
+function kvRec(n){let r=dataStore.get(n);if(!r){r={name:n,data:{},updated:0,dirty:false};dataStore.set(n,r)}if(r.deleted){r.deleted=false;r.data={}}return r}
+function touch(r){r.updated=Date.now();r.dirty=true;DB.put('data',r);scheduleSync();updateChip()}
+addEventListener('message',e=>{
+  const d=e.data;
+  if(d&&d.hubrun&&d.hubrun===runTok){outp(d.s,d.t==='e'?'err':'');return}
+  if(!d||!d.hub||!cur||cur.kind!=='app'||e.source!==$('#frame').contentWindow||d.id!==cur.f.name)return;
+  const r=kvRec(d.id);
+  if(d.t==='set')r.data[d.k]=d.v;else if(d.t==='del')delete r.data[d.k];else if(d.t==='clear')r.data={};else return;
+  r.updated=Date.now();r.dirty=true;clearTimeout(timers[d.id]);
+  timers[d.id]=setTimeout(()=>{delete timers[d.id];DB.put('data',r);scheduleSync();updateChip()},350);
+});
+function flushAll(){Object.keys(timers).forEach(n=>{clearTimeout(timers[n]);delete timers[n];const r=dataStore.get(n);if(r)DB.put('data',r)})}
+addEventListener('pagehide',flushAll);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll();else if(G.on()&&G.tok()&&Date.now()-lastSync>60000)sync(false)});
+
+/* ---------- add / create / rename / delete ---------- */
+async function addFiles(list){
+  list=[...list];let n=0;
+  for(const x of list){
+    const name=x.name,e=extOf(name),f=files.get(name)||{name,fav:false};
+    f.ext=e;f.updated=Date.now();f.dirty=true;f.deleted=false;f.size=x.size;
+    if(TEXT.has(e)){f.text=await x.text();delete f.blob}else{f.blob=x;delete f.text}
+    files.set(name,f);await DB.put('files',f);n++;
+  }
+  render();toast(n+' file'+(n>1?'s':'')+' added');scheduleSync();updateChip();
+}
+async function tomb(store,map,r){if(r.driveId){r.deleted=true;if(store==='data')r.data={};await DB.put(store,r)}else{map.delete(r.name);await DB.del(store,r.name)}}
+async function delFile(f){
+  if(!confirm('Delete '+f.name+' and its saved data?'))return;
+  flushAll();await tomb('files',files,f);const d=dataStore.get(f.name);if(d)await tomb('data',dataStore,d);
+  render();scheduleSync();updateChip();
+}
+async function rename(f,nn){
+  flushAll();const d=dataStore.get(f.name);
+  const nf={...f,name:nn,ext:extOf(nn),driveId:null,remoteMod:null,dirty:true,deleted:false};
+  await tomb('files',files,f);files.set(nn,nf);await DB.put('files',nf);
+  if(d&&!d.deleted&&Object.keys(d.data).length){const nd={name:nn,data:{...d.data},updated:Date.now(),dirty:true};await tomb('data',dataStore,d);dataStore.set(nn,nd);await DB.put('data',nd)}
+  else if(d)await tomb('data',dataStore,d);
+  render();scheduleSync();updateChip();
+}
+function renameSheet(f){
+  sheet('Rename',`<input type="text" id="rn" value="${esc(f.name)}" autocapitalize="off"><div class="btns"><button class="btn pri" id="rok">Rename</button></div>`,b=>{
+    $('#rok',b).onclick=async()=>{const nn=$('#rn',b).value.trim();if(!nn||nn===f.name)return popView();
+      const o=files.get(nn);if(o&&!o.deleted){toast('That name is already used');return}
+      popView();await rename(f,nn)}});
+}
+const TPL={html:'<!doctype html>\n<html>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>New page</title>\n</head>\n<body>\n<h1>New page</h1>\n<button onclick="localStorage.n=(+localStorage.n||0)+1;this.textContent=\'Taps: \'+localStorage.n">Tap me</button>\n</body>\n</html>\n',py:'print("Hello from Python")\n',js:'console.log("Hello");\n'};
+function newSheet(){
+  sheet('New file',`<label>Name</label><input type="text" id="nn" placeholder="my-tool" autocapitalize="off"><label>Type</label><select id="nt">${['html','py','js','txt','md','json','css'].map(x=>`<option>${x}</option>`).join('')}</select><div class="btns"><button class="btn pri" id="nok">Create</button></div>`,b=>{
+    $('#nok',b).onclick=async()=>{let n=$('#nn',b).value.trim();const t=$('#nt',b).value;if(!n)return;if(!extOf(n))n+='.'+t;
+      const o=files.get(n);if(o&&!o.deleted){toast('That name is already used');return}
+      const e=extOf(n),f=o||{name:n,fav:false};Object.assign(f,{ext:e,text:TPL[e]||'',size:(TPL[e]||'').length,updated:Date.now(),dirty:true,deleted:false});
+      files.set(n,f);await DB.put('files',f);popView();render();scheduleSync();updateChip();edit(f)}});
+}
+
+/* ---------- saved-data sheet ---------- */
+function dataSheet(f){
+  const d=dataOf(f.name),ks=Object.keys(d),tot=ks.reduce((a,k)=>a+k.length+d[k].length,0);
+  let rows=ks.slice(0,30).map(k=>`<div class="kv"><code>${esc(k)}</code><span>${fmt(d[k].length)}</span></div>`).join('');
+  if(ks.length>30)rows+=`<p class="m">and ${ks.length-30} more keys</p>`;
+  sheet('Saved data: '+f.name,`<p class="m">${ks.length} keys, ${fmt(tot)}. Stored on this device${G.on()?' and synced to Drive':''}.</p>${rows}<div class="btns"><button class="btn" data-a="exp">Export</button><button class="btn" data-a="imp">Import</button><button class="btn bad" data-a="clr">Clear</button></div>`,b=>{
+    b.onclick=e=>{const a=e.target.dataset.a;
+      if(a==='exp')dl(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}),baseOf(f.name)+'.data.json');
+      else if(a==='imp')pick({},async fs=>{try{const j=JSON.parse(await fs[0].text());const r=kvRec(f.name);r.data={};for(const k in j)r.data[k]=typeof j[k]==='string'?j[k]:JSON.stringify(j[k]);touch(r);popView();toast('Imported '+Object.keys(r.data).length+' keys');reloadIfOpen(f)}catch(x){toast('That file is not valid JSON')}});
+      else if(a==='clr'&&confirm('Clear all saved data for '+f.name+'?')){const r=kvRec(f.name);r.data={};touch(r);popView();reloadIfOpen(f)}}});
+}
+
+/* ---------- editor + runners ---------- */
+function edit(f){
+  ed={f,saved:false};const ta=$('#ta');ta.value=f.text;$('#etitle').textContent=f.name;
+  const e=f.ext,rb=$('#erun');rb.hidden=!(e==='py'||e==='js'||e==='mjs'||isApp(e));rb.textContent=isApp(e)?'Save & open':'Run';
+  $('#outwrap').hidden=true;$('#editor').hidden=false;
+  pushView(()=>{
+    if(ta.value!==ed.f.text&&!confirm('Discard unsaved changes?'))return false;
+    $('#editor').hidden=true;const was=ed;ed=null;
+    if(was.saved&&cur&&cur.kind==='app'&&cur.f===was.f)launch(cur.f,true);
+  });
+}
+function saveEd(){
+  if(!ed)return;const f=ed.f;f.text=$('#ta').value;f.size=new Blob([f.text]).size;f.updated=Date.now();f.dirty=true;ed.saved=true;
+  DB.put('files',f);render();scheduleSync();updateChip();toast('Saved');
+}
+$('#eback').onclick=()=>popView();
+$('#esave').onclick=saveEd;
+$('#outclose').onclick=()=>{$('#outwrap').hidden=true};
+$('#erun').onclick=()=>{
+  const f=ed.f,e=f.ext;
+  if(isApp(e)){saveEd();const inV=cur&&cur.kind==='app'&&cur.f===f;popView();if(!inV)launch(f);return}
+  $('#outwrap').hidden=false;$('#out').textContent='';
+  if(e==='py')runPy($('#ta').value);else runJs($('#ta').value);
+};
+$('#ta').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const t=e.target;t.setRangeText('    ',t.selectionStart,t.selectionEnd,'end')}});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'&&ed){e.preventDefault();saveEd()}});
+function outp(s,c){const o=$('#out'),sp=document.createElement('span');if(c)sp.className=c;sp.textContent=s+'\n';o.appendChild(sp);o.scrollTop=o.scrollHeight}
+
+const PYO='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';let pyP=null;
+function getPy(){
+  if(!pyP)pyP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=PYO+'pyodide.js';
+    s.onload=()=>loadPyodide({indexURL:PYO}).then(res,rej);
+    s.onerror=()=>{pyP=null;rej(new Error('Could not load Python runtime. Needs internet the first time.'))};document.head.appendChild(s)});
+  return pyP;
+}
+async function runPy(code){
+  outp('Loading Python…');
+  try{
+    const p=await getPy();$('#out').textContent='';
+    p.setStdout({batched:s=>outp(s)});p.setStderr({batched:s=>outp(s,'err')});
+    p.setStdin({stdin:()=>prompt('input()')});
+    await p.loadPackagesFromImports(code);
+    const g=p.globals.get('dict')();
+    try{await p.runPythonAsync(code,{globals:g})}finally{g.destroy()}
+  }catch(e){outp(String(e.message||e),'err')}
+}
+let runTok='',runFrame=null;
+function runJs(code){
+  if(runFrame)runFrame.remove();runTok=Math.random().toString(36).slice(2);
+  const fr=document.createElement('iframe');fr.setAttribute('sandbox','allow-scripts');fr.hidden=true;
+  const pre='const P=(t,a)=>parent.postMessage({hubrun:"'+runTok+'",t:t,s:a.map(x=>{try{return typeof x==="string"?x:JSON.stringify(x)}catch(e){return String(x)}}).join(" ")},"*");console.log=(...a)=>P("o",a);console.info=console.log;console.error=(...a)=>P("e",a);console.warn=console.error;onerror=(m,u,l)=>{P("e",[m+" (line "+l+")"])};addEventListener("unhandledrejection",e=>P("e",[String(e.reason)]));';
+  fr.srcdoc='<script>'+pre+'<\/script><script>'+code.replace(/<\/script/gi,'<\\/script')+'<\/script>';
+  document.body.appendChild(fr);runFrame=fr;
+}
+
+/* ---------- Google Drive sync ---------- */
+const API='https://www.googleapis.com/drive/v3',UP='https://www.googleapis.com/upload/drive/v3';
+const G={cid:()=>localStorage.getItem('hub.cid')||'',on:()=>!!localStorage.getItem('hub.cid')&&localStorage.getItem('hub.en')==='1',
+  tok:()=>{try{const t=JSON.parse(localStorage.getItem('hub.tok')||'null');return t&&t.exp>Date.now()?t.v:null}catch(e){return null}}};
+let lastSync=0,busy=false,st=0,gisP=null;
+function pending(){let n=0;files.forEach(f=>{if(f.dirty||f.deleted)n++});dataStore.forEach(d=>{if(d.dirty||d.deleted)n++});return n}
+function updateChip(s,t){
+  if(!s){const n=pending(),last=localStorage.getItem('hub.last');s=!G.on()?'off':n?'pending':'ok';t=!G.on()?'Local only':n?n+' to sync':(last?'Synced '+last:'Drive ready')}
+  $('#chip').dataset.s=s;$('#chipt').textContent=t;
+}
+function scheduleSync(){clearTimeout(st);if(!G.on())return;st=setTimeout(()=>{if(G.tok())sync(false)},4000)}
+function loadGIS(){
+  if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
+  return gisP||(gisP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=res;s.onerror=()=>{gisP=null;rej(new Error('Offline: cannot reach Google'))};document.head.appendChild(s)}));
+}
+function getToken(inter){
+  const t=G.tok();if(t)return Promise.resolve(t);
+  if(!inter)return Promise.reject(new Error('auth'));
+  return loadGIS().then(()=>new Promise((res,rej)=>{
+    const c=google.accounts.oauth2.initTokenClient({client_id:G.cid(),scope:'https://www.googleapis.com/auth/drive.file',
+      callback:r=>{if(r.error)return rej(new Error(r.error));localStorage.setItem('hub.tok',JSON.stringify({v:r.access_token,exp:Date.now()+(r.expires_in-60)*1000}));res(r.access_token)},
+      error_callback:e=>rej(new Error('Sign-in '+((e&&e.type)||'failed')))});
+    c.requestAccessToken({prompt:''});
+  }));
+}
+async function gapi(url,opt={}){
+  const tok=await getToken(false);
+  const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+tok}});
+  if(r.status===401){localStorage.removeItem('hub.tok');throw new Error('auth')}
+  if(!r.ok)throw new Error('Drive '+r.status+': '+(await r.text()).slice(0,100));
+  return r;
+}
+async function folderId(){
+  let id=localStorage.getItem('hub.fid');if(id)return id;
+  const q=encodeURIComponent("name='HTML Hub' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+  let j=await(await gapi(API+'/files?q='+q+'&fields=files(id)')).json();
+  if(j.files[0])id=j.files[0].id;
+  else{j=await(await gapi(API+'/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'HTML Hub',mimeType:'application/vnd.google-apps.folder'})})).json();id=j.id}
+  localStorage.setItem('hub.fid',id);return id;
+}
+async function listRemote(fid){
+  let out=[],pt='';
+  do{const q=encodeURIComponent(`'${fid}' in parents and trashed=false`);
+    const j=await(await gapi(`${API}/files?q=${q}&pageSize=1000&fields=nextPageToken,files(id,name,modifiedTime)${pt?'&pageToken='+pt:''}`)).json();
+    out=out.concat(j.files);pt=j.nextPageToken||''}while(pt);
+  return out;
+}
+async function upload(fid,name,blob,mime,id){
+  if(id)return(await gapi(`${UP}/files/${id}?uploadType=media&fields=id,modifiedTime`,{method:'PATCH',headers:{'Content-Type':mime},body:blob})).json();
+  const b='hub'+Math.random().toString(36).slice(2),meta=JSON.stringify({name,parents:[fid]});
+  const body=new Blob(['--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+meta+'\r\n--'+b+'\r\nContent-Type: '+mime+'\r\n\r\n',blob,'\r\n--'+b+'--']);
+  return(await gapi(`${UP}/files?uploadType=multipart&fields=id,modifiedTime`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body})).json();
+}
+const trash=id=>gapi(`${API}/files/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});
+async function applyBlob(f,b){if(TEXT.has(f.ext)){f.text=await b.text();delete f.blob;f.size=b.size}else{f.blob=new Blob([b],{type:mimeOf(f.ext)});delete f.text;f.size=b.size}}
+
+async function syncItem(fid,rm,rec,kind){
+  const rname=kind==='f'?rec.name:'__data__'+rec.name+'.json',store=kind==='f'?'files':'data',map=kind==='f'?files:dataStore,r=rm.get(rname);
+  if(rec.deleted){if(r)await trash(r.id);map.delete(rec.name);await DB.del(store,rec.name);return}
+  const push=async()=>{
+    const blob=kind==='f'?fileBlob(rec):new Blob([JSON.stringify(rec.data)],{type:'application/json'});
+    const j=await upload(fid,rname,blob,blob.type||'application/octet-stream',r&&r.id);
+    rec.driveId=j.id;rec.remoteMod=j.modifiedTime;rec.dirty=false;await DB.put(store,rec);
+  };
+  const pull=async()=>{
+    const b=await(await gapi(`${API}/files/${r.id}?alt=media`)).blob();
+    if(kind==='f')await applyBlob(rec,b);else rec.data=JSON.parse(await b.text());
+    rec.updated=Date.parse(r.modifiedTime);rec.remoteMod=r.modifiedTime;rec.driveId=r.id;rec.dirty=false;await DB.put(store,rec);
+  };
+  if(!r){if(kind==='d'&&!Object.keys(rec.data).length&&!rec.driveId)return;await push()}
+  else{const changed=r.modifiedTime!==rec.remoteMod;
+    if(rec.dirty&&(!changed||rec.updated>=Date.parse(r.modifiedTime)))await push();
+    else if(changed)await pull()}
+}
+async function sync(inter){
+  if(!G.on()){if(inter)cloudSheet();return}
+  if(busy)return;busy=true;updateChip('sync','Syncing…');
+  try{
+    await getToken(inter);flushAll();
+    const fid=await folderId(),rm=new Map();
+    (await listRemote(fid)).forEach(r=>{const o=rm.get(r.name);if(!o||r.modifiedTime>o.modifiedTime)rm.set(r.name,r)});
+    for(const f of [...files.values()])await syncItem(fid,rm,f,'f');
+    for(const d of [...dataStore.values()])await syncItem(fid,rm,d,'d');
+    for(const [n,r] of rm){
+      if(n.startsWith('__data__')&&n.endsWith('.json')){const nm=n.slice(8,-5);if(!dataStore.has(nm)){const d={name:nm,data:{},updated:0,dirty:false};dataStore.set(nm,d);await syncItem(fid,rm,d,'d')}}
+      else if(!files.has(n)){const f={name:n,ext:extOf(n),size:0,updated:0,dirty:false,fav:false};files.set(n,f);await syncItem(fid,rm,f,'f')}
+    }
+    lastSync=Date.now();localStorage.setItem('hub.last',new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+    updateChip();render();
+  }catch(e){
+    if(String(e.message).includes('404'))localStorage.removeItem('hub.fid');
+    updateChip('err',e.message==='auth'?'Tap to sign in':'Sync failed');
+    if(e.message!=='auth')toast(String(e.message).slice(0,140));
+  }finally{busy=false}
+}
+$('#chip').onclick=()=>{G.on()?sync(true):cloudSheet()};
+
+/* ---------- cloud + backup sheet ---------- */
+async function exportAll(){
+  const out={v:1,files:[],data:[]};
+  for(const f of files.values()){if(f.deleted)continue;const e={name:f.name,fav:!!f.fav};if(f.text!==undefined)e.text=f.text;else{e.b64=await b64(f.blob);e.mime=f.blob.type}out.files.push(e)}
+  dataStore.forEach(d=>{if(!d.deleted&&Object.keys(d.data).length)out.data.push({name:d.name,data:d.data})});
+  dl(new Blob([JSON.stringify(out)],{type:'application/json'}),'html-hub-backup-'+new Date().toISOString().slice(0,10)+'.json');
+}
+async function restoreAll(j){
+  for(const e of j.files||[]){const x=extOf(e.name),f=files.get(e.name)||{name:e.name};
+    Object.assign(f,{ext:x,fav:!!e.fav,updated:Date.now(),dirty:true,deleted:false});
+    if(e.text!==undefined){f.text=e.text;delete f.blob;f.size=e.text.length}else{f.blob=unb64(e.b64,e.mime||mimeOf(x));delete f.text;f.size=f.blob.size}
+    files.set(e.name,f);await DB.put('files',f)}
+  for(const e of j.data||[]){const r=kvRec(e.name);r.data={...e.data};r.updated=Date.now();r.dirty=true;await DB.put('data',r)}
+  render();scheduleSync();updateChip();
+}
+function cloudSheet(){
+  const fp=location.protocol==='file:';
+  if(G.cid())loadGIS().catch(()=>{});
+  sheet('Cloud & backup',
+   `<p class="m">${G.on()?'Syncing to the <b>HTML Hub</b> folder in your Drive.':'Not connected to Drive.'} This page runs from <code>${esc(location.origin)}</code></p>`+
+   (fp?'<p class="m" style="color:var(--bad)">Google sign-in does not work from file://. Host this folder on https, or open it via http://localhost.</p>':'')+
+   `<label>Google OAuth Client ID</label><input type="text" id="cid" value="${esc(G.cid())}" placeholder="123-abc.apps.googleusercontent.com" autocapitalize="off" autocomplete="off">
+    <div class="btns"><button class="btn pri" data-a="conn">Save & sync</button><button class="btn" data-a="now">Sync now</button><button class="btn bad" data-a="off">Disconnect</button></div>
+    <p class="m" style="margin-top:18px">Offline backup of all files and data</p>
+    <div class="btns"><button class="btn" data-a="bx">Export</button><button class="btn" data-a="bi">Restore</button></div>`,
+   b=>{b.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
+     if(a==='conn'){const v=$('#cid',b).value.trim();if(!v){toast('Paste the Client ID first');return}
+       if(v!==G.cid()){localStorage.removeItem('hub.tok');localStorage.removeItem('hub.fid')}
+       localStorage.setItem('hub.cid',v);localStorage.setItem('hub.en','1');popView();updateChip();sync(true)}
+     else if(a==='now'){popView();sync(true)}
+     else if(a==='off'){['hub.tok','hub.fid','hub.last'].forEach(k=>localStorage.removeItem(k));localStorage.setItem('hub.en','0');popView();updateChip();toast('Disconnected. Local data is untouched.')}
+     else if(a==='bx')exportAll();
+     else if(a==='bi')pick({accept:'.json,application/json'},async fs=>{try{await restoreAll(JSON.parse(await fs[0].text()));popView();toast('Backup restored')}catch(x){toast('Not a valid backup file')}})}});
+}
+
+/* ---------- add menu ---------- */
+$('#fab').onclick=()=>sheet('Add',
+  '<button class="act" data-a="files">Import files</button><button class="act" data-a="dir">Import a folder</button><button class="act" data-a="new">New file</button><button class="act" data-a="cloud">Cloud & backup</button>',
+  b=>{b.onclick=e=>{const a=e.target.dataset.a;if(!a)return;popView();
+    if(a==='files')pick({multi:true},addFiles);else if(a==='dir')pick({multi:true,dir:true},addFiles);
+    else if(a==='new')newSheet();else cloudSheet()}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+
+/* ---------- start ---------- */
+(async()=>{
+  try{(await DB.all('files')).forEach(f=>files.set(f.name,f));(await DB.all('data')).forEach(d=>dataStore.set(d.name,d))}
+  catch(e){toast('Storage unavailable: '+e.message)}
+  renderFilters();render();updateChip();
+  if(G.on()){loadGIS().catch(()=>{});if(G.tok())sync(false);else if(pending())updateChip('pending','Tap to sync')}
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
